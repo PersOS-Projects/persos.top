@@ -35,9 +35,9 @@ export default function TypeTitle() {
   }, []);
 
   return (
-    <h1 id="hero-title" className="type-title" aria-label={title}>
+    <h2 id="home-features-title" className="type-title" aria-label={title}>
       <span aria-hidden="true"><TypedWord text="Make" start={0} count={count} />{" "}<TypedWord text="Linux" start={5} count={count} />{" "}<em><TypedWord text="yours." start={11} count={count} /></em></span>
       <noscript><style>{".type-title .typed-letter { visibility: visible; }"}</style></noscript>
-    </h1>
+    </h2>
   );
 }

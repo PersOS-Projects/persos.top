@@ -47,7 +47,6 @@ async function findLatestIso() {
 
 export default function LatestIsoDownload({ locale = "en", fallbackUrl = RELEASES_URL }) {
   const [latestIso, setLatestIso] = useState(null);
-  const [loading, setLoading] = useState(true);
   const isPersian = locale === "fa";
 
   useEffect(() => {
@@ -59,9 +58,6 @@ export default function LatestIsoDownload({ locale = "en", fallbackUrl = RELEASE
       })
       .catch(() => {
         if (active) setLatestIso(null);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
       });
 
     return () => {
@@ -72,40 +68,25 @@ export default function LatestIsoDownload({ locale = "en", fallbackUrl = RELEASE
   const labels = isPersian
     ? {
         download: "دانلود آخرین ISO",
-        checking: "در حال بررسی آخرین ISO…",
         fallback: "مشاهدهٔ دانلودها",
         latest: "آخرین فایل ISO: ",
-        unavailable: "فایل ISO در دسترس نیست؛ صفحهٔ دانلودها را ببینید.",
         signIn: "دانلودهای Actions به ورود GitHub نیاز دارند و پس از ۷ روز منقضی می‌شوند.",
       }
     : {
         download: "Download latest ISO",
-        checking: "Checking for the latest ISO…",
         fallback: "View downloads",
         latest: "Latest ISO: ",
-        unavailable: "The ISO artifact is unavailable. Check the downloads page.",
         signIn: "Actions downloads require GitHub sign-in and expire after 7 days.",
       };
 
-  if (loading) {
-    return <button className="button primary download-disabled" disabled>{labels.checking}</button>;
-  }
-
-  if (!latestIso) {
-    return (
-      <>
-        <a className="button primary" href={fallbackUrl || RELEASES_URL}>{labels.fallback}</a>
-        <p className="download-note">{labels.unavailable}</p>
-      </>
-    );
-  }
-
   return (
     <>
-      <a className="button primary" href={latestIso.url}>{labels.download}</a>
-      <p className="download-note">
-        {labels.latest}<bdi>{latestIso.name}</bdi>. {labels.signIn}
-      </p>
+      <a className="button primary" href={latestIso?.url || fallbackUrl}>{latestIso ? labels.download : labels.fallback}</a>
+      {latestIso && (
+        <p className="download-note">
+          {labels.latest}<bdi>{latestIso.name}</bdi>. {labels.signIn}
+        </p>
+      )}
     </>
   );
 }
