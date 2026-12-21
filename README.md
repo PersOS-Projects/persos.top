@@ -28,7 +28,7 @@ Languages: `/en` (English) and `/fa` (Persian, RTL). Both languages provide `/fe
 
 ## Vercel bot protection
 
-Pers OS uses a static Next.js export and can be deployed on Vercel. Apache and the native Anubis reverse proxy are not needed.
+Pers OS can be deployed on Vercel as a Next.js app. Apache and the native Anubis reverse proxy are not needed.
 
 To enable a managed browser challenge before requests reach the website:
 
