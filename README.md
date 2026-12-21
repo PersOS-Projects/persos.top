@@ -16,7 +16,9 @@ bun run start
 
 Open http://localhost:3000. Internal links are root-relative, so the same site works on any host or port.
 
-The homepage checks the public GitHub Actions API for the newest successful ISO build on the `main` branch of [PersOS-Projects/Pers-OS](https://github.com/PersOS-Projects/Pers-OS). Its Download button links directly to the single `.iso` Actions artifact, without the ZIP/parts reconstruction step. GitHub requires the visitor to be signed in to download Actions artifacts, and the artifact expires after 7 days. If no downloadable artifact is available or the API cannot be reached, the button opens the latest Releases page. Set `NEXT_PUBLIC_PERSOS_RELEASE_URL` at build time to override that fallback URL.
+The homepage checks the public GitHub Actions API for the newest successful `iso.yml` workflow on the `main` branch of [PersOS-Projects/Pers-OS](https://github.com/PersOS-Projects/Pers-OS). It constructs the same direct single-file ISO artifact URL that the workflow writes to its ISO Summary, not the REST ZIP endpoint. Both languages refresh the link on page load and every five minutes while visible. Failed builds and expired artifacts are skipped. GitHub requires sign-in for artifact downloads; the ISO expires after seven days. If the API is temporarily unavailable, the button uses the newest unexpired, previously verified link and labels it accordingly. If no link is available, it opens the ISO workflow runs. Set `NEXT_PUBLIC_PERSOS_RELEASE_URL` at build time to override that final fallback URL.
+
+Test the ISO resolver with `bun test tests/iso-download.test.mjs` or `node --test tests/iso-download.test.mjs`.
 
 ## Static deployment
 

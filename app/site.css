@@ -539,3 +539,7 @@ img { max-width: 100%; }
 @media (max-width: 850px) { .wiki-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wiki-layout { grid-template-columns: minmax(0, 1fr); } .wiki-sidebar nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .wiki-sidebar h2 { grid-column: 1 / -1; } .wiki-section { scroll-margin-top: 140px; } }
 @media (max-width: 520px) { .wiki-card-grid { grid-template-columns: 1fr; } .wiki-hero { gap: .75rem; } .wiki-hero > img { width: 40px; } .wiki-sidebar nav { grid-template-columns: 1fr; } .wiki-table th, .wiki-table td { padding: .55rem .65rem; } .wiki-section { scroll-margin-top: 180px; } }
 @media (prefers-reduced-motion: reduce) { .wiki-card { transition: none; } .wiki-card:hover { transform: none; } }
+
+/* Show a single download action while resolving the current ISO artifact. */
+.iso-download[aria-disabled="true"] { cursor: progress; opacity: .7; transform: none; }
+.release-hero-copy .download-note:empty { display: none; }

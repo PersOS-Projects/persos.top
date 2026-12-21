@@ -1,92 +1,128 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  ISO_BUILDS_URL, VERIFIED_ISO, findLatestIso, isUsableIso,
+  isoDownloadUrl, newestUsableIso,
+} from "./iso-download.mjs";
 
-const API = "https://api.github.com";
-const REPOSITORY = "PersOS-Projects/Pers-OS";
-const RELEASES_URL = `https://github.com/${REPOSITORY}/releases/latest`;
+const CACHE_KEY = "persos.latest-iso.v1";
+const REFRESH_INTERVAL = 5 * 60 * 1000;
 
-async function githubJson(url) {
-  const response = await fetch(url, {
-    headers: {
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
-    },
-    cache: "no-store",
-  });
-
-  if (!response.ok) throw new Error(`GitHub API returned ${response.status}`);
-  return response.json();
-}
-
-async function findLatestIso() {
-  const runs = await githubJson(
-    `${API}/repos/${REPOSITORY}/actions/runs?branch=main&status=success&per_page=25`,
-  );
-
-  for (const run of runs.workflow_runs ?? []) {
-    if (run.conclusion !== "success") continue;
-
-    const artifacts = await githubJson(
-      `${API}/repos/${REPOSITORY}/actions/runs/${run.id}/artifacts?per_page=100`,
-    );
-    const iso = (artifacts.artifacts ?? []).find(
-      (artifact) => !artifact.expired && artifact.name.toLowerCase().endsWith(".iso"),
-    );
-
-    if (iso) {
-      return {
-        name: iso.name,
-        url: `https://github.com/${REPOSITORY}/actions/runs/${run.id}/artifacts/${iso.id}`,
-      };
-    }
+function readCachedIso() {
+  try {
+    const value = localStorage.getItem(CACHE_KEY);
+    // undefined means no verified lookup yet; null means GitHub confirmed no ISO.
+    return value === null ? undefined : JSON.parse(value);
+  } catch {
+    return undefined;
   }
-
-  return null;
 }
 
-export default function LatestIsoDownload({ locale = "en", fallbackUrl = RELEASES_URL }) {
-  const [latestIso, setLatestIso] = useState(null);
+function cacheIso(iso) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(iso));
+  } catch {
+    // Storage can be disabled; the download still works without it.
+  }
+}
+
+export default function LatestIsoDownload({ locale = "en", fallbackUrl = ISO_BUILDS_URL }) {
+  const [result, setResult] = useState({ phase: "checking", iso: null });
   const isPersian = locale === "fa";
 
   useEffect(() => {
     let active = true;
+    let pending = null;
+    let lastChecked = 0;
 
-    findLatestIso()
-      .then((iso) => {
-        if (active) setLatestIso(iso);
-      })
-      .catch(() => {
-        if (active) setLatestIso(null);
-      });
+    async function refresh() {
+      if (!active || pending) return;
+      const controller = new AbortController();
+      pending = controller;
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      setResult({ phase: "checking", iso: null });
+
+      try {
+        const iso = await findLatestIso({ signal: controller.signal });
+        if (!active) return;
+        cacheIso(iso);
+        setResult({ phase: iso ? "ready" : "unavailable", iso });
+      } catch {
+        if (!active) return;
+        const cached = readCachedIso();
+        const iso = cached === null ? null : newestUsableIso([cached, VERIFIED_ISO]);
+        setResult({ phase: iso ? "cached" : "unavailable", iso });
+      } finally {
+        clearTimeout(timeout);
+        pending = null;
+        lastChecked = Date.now();
+      }
+    }
+
+    function refreshWhenVisible() {
+      if (!document.hidden && Date.now() - lastChecked >= REFRESH_INTERVAL) refresh();
+    }
+
+    refresh();
+    const timer = setInterval(refreshWhenVisible, REFRESH_INTERVAL);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
 
     return () => {
       active = false;
+      pending?.abort();
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
     };
   }, []);
 
   const labels = isPersian
     ? {
+        checking: "در حال یافتن آخرین ISO…",
         download: "دانلود آخرین ISO",
-        fallback: "مشاهدهٔ دانلودها",
-        latest: "آخرین فایل ISO: ",
-        signIn: "دانلودهای Actions به ورود GitHub نیاز دارند و پس از ۷ روز منقضی می‌شوند.",
+        cached: "دانلود آخرین ISO تأییدشده",
+        fallback: "مشاهدهٔ بیلدهای ISO",
+        latest: "فایل ISO: ",
+        cachedNote: "به‌روزرسانی مستقیم از GitHub ممکن نبود. از آخرین لینک تأییدشده استفاده می‌شود.",
+        unavailable: "در حال حاضر لینک مستقیم معتبری پیدا نشد. بیلدهای GitHub را بررسی کنید.",
+        signIn: "دانلود فایل ISO از Actions نیازمند ورود به GitHub است.",
       }
     : {
+        checking: "Finding latest ISO…",
         download: "Download latest ISO",
-        fallback: "View downloads",
-        latest: "Latest ISO: ",
-        signIn: "Actions downloads require GitHub sign-in and expire after 7 days.",
+        cached: "Download last verified ISO",
+        fallback: "View ISO builds",
+        latest: "ISO file: ",
+        cachedNote: "GitHub could not be refreshed. Using the last verified download link.",
+        unavailable: "No active ISO link found. Check the GitHub builds.",
+        signIn: "GitHub sign-in is required to download the Actions ISO.",
       };
+
+  const checking = result.phase === "checking";
+  const iso = result.iso;
+  const href = iso ? isoDownloadUrl(iso) : fallbackUrl;
+  const label = checking ? labels.checking : iso
+    ? (result.phase === "cached" ? labels.cached : labels.download)
+    : labels.fallback;
+
+  function handleClick(event) {
+    if (checking) {
+      event.preventDefault();
+    } else if (iso && !isUsableIso(iso)) {
+      // The visitor may have left this tab open until the artifact expired.
+      event.preventDefault();
+      window.location.assign(fallbackUrl);
+    }
+  }
 
   return (
     <>
-      <a className="button primary" href={latestIso?.url || fallbackUrl}>{latestIso ? labels.download : labels.fallback}</a>
-      {latestIso && (
-        <p className="download-note">
-          {labels.latest}<bdi>{latestIso.name}</bdi>. {labels.signIn}
-        </p>
-      )}
+      <a className="button primary iso-download" href={href} aria-disabled={checking || undefined}
+        aria-busy={checking} onClick={handleClick}>{label}</a>
+      <p className="download-note" role="status" aria-live="polite">
+        {iso ? <>{labels.latest}<bdi>{iso.name}</bdi>. {labels.signIn} {result.phase === "cached" && labels.cachedNote}</>
+          : !checking ? labels.unavailable : null}
+      </p>
     </>
   );
 }

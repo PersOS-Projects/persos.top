@@ -1,7 +1,7 @@
 import LatestIsoDownload from "./latest-iso-download";
 import TypeTitle from "./type-title";
 
-const releaseUrl = process.env.NEXT_PUBLIC_PERSOS_RELEASE_URL || "https://github.com/PersOS-Projects/Pers-OS/releases/latest";
+const fallbackUrl = process.env.NEXT_PUBLIC_PERSOS_RELEASE_URL || "https://github.com/PersOS-Projects/Pers-OS/actions/workflows/iso.yml";
 
 const copy = {
   en: {
@@ -41,7 +41,7 @@ export default function Home({ locale = "en" }) {
           <h1 id="release-title">{title}</h1>
           <p className="intro">{intro}</p>
           <div className="actions">
-            <LatestIsoDownload locale={locale} fallbackUrl={releaseUrl} />
+            <LatestIsoDownload locale={locale} fallbackUrl={fallbackUrl} />
             <a className="button secondary" href={`/${locale}/features`}>{explore}</a>
           </div>
         </div>
