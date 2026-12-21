@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { authClient } from "../lib/auth/client";
+import { forumFetch } from "../lib/forum-client";
 
 function dateLabel(value, fa) {
   return new Intl.DateTimeFormat(fa ? "fa-IR" : "en", { dateStyle: "medium" }).format(new Date(value));
@@ -25,13 +26,13 @@ export default function ForumBoard({ lang = "en", topicId = null }) {
   const load = useCallback(async () => {
     try {
       if (topicId) {
-        const response = await fetch(`/api/forum/topics/${topicId}/comments`, { cache: "no-store" });
+        const response = await forumFetch(`/topics/${topicId}/comments`, { cache: "no-store" });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error);
         setTopic(data.topic);
         setComments(data.comments);
       } else {
-        const response = await fetch("/api/forum/topics", { cache: "no-store" });
+        const response = await forumFetch("/topics", { cache: "no-store" });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error);
         setTopics(data.topics);
@@ -54,7 +55,7 @@ export default function ForumBoard({ lang = "en", topicId = null }) {
     setError("");
     setBusy(true);
     try {
-      const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const response = await forumFetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not publish.");
       onSuccess(data);
@@ -83,7 +84,7 @@ export default function ForumBoard({ lang = "en", topicId = null }) {
 
     {!topicId && <>
       {user && <div className="forum-toolbar"><button className="button primary" onClick={() => setShowComposer(value => !value)}>{showComposer ? text.cancel : text.newPost}</button></div>}
-      {showComposer && <form className="forum-composer" onSubmit={event => publish(event, "/api/forum/topics", { title, body, category }, data => { setShowComposer(false); setTitle(""); setBody(""); window.location.href = `/${lang}/forum/${data.topic.id}`; })}>
+      {showComposer && <form className="forum-composer" onSubmit={event => publish(event, "/topics", { title, body, category }, data => { setShowComposer(false); setTitle(""); setBody(""); window.location.href = `/${lang}/forum/${data.topic.id}`; })}>
         <label>{text.category}<select value={category} onChange={event => setCategory(event.target.value)}>{Object.entries(text.categories).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
         <label>{text.postTitle}<input required minLength={4} maxLength={140} value={title} onChange={event => setTitle(event.target.value)} /></label>
         <label>{text.postBody}<textarea required minLength={10} maxLength={6000} rows={6} value={body} onChange={event => setBody(event.target.value)} /></label>
@@ -101,7 +102,7 @@ export default function ForumBoard({ lang = "en", topicId = null }) {
       <article className="forum-topic-full"><div className="forum-meta"><span>{text.categories[topic.category] || topic.category}</span><span>{topic.authorName}</span><time dateTime={topic.createdAt}>{dateLabel(topic.createdAt, fa)}</time></div><p>{topic.body}</p></article>
       <h2>{text.comments} <span>({comments.length})</span></h2>
       <div className="forum-comment-list">{comments.length ? comments.map(item => <article className="forum-comment" key={item.id}><div className="forum-meta"><strong>{item.authorName}</strong><time dateTime={item.createdAt}>{dateLabel(item.createdAt, fa)}</time></div><p>{item.body}</p></article>) : <p className="forum-empty-copy">{fa ? "هنوز دیدگاهی ثبت نشده است." : "No comments yet."}</p>}</div>
-      {user ? <form className="forum-composer" onSubmit={event => publish(event, `/api/forum/topics/${topicId}/comments`, { body: comment }, () => { setComment(""); load(); })}><label>{text.addComment}<textarea required maxLength={3000} rows={4} value={comment} onChange={event => setComment(event.target.value)} /></label><button className="button primary" disabled={busy}>{busy ? "…" : text.send}</button></form> : <a className="button secondary" href={accountUrl}>{text.reply}</a>}
+      {user ? <form className="forum-composer" onSubmit={event => publish(event, `/topics/${topicId}/comments`, { body: comment }, () => { setComment(""); load(); })}><label>{text.addComment}<textarea required maxLength={3000} rows={4} value={comment} onChange={event => setComment(event.target.value)} /></label><button className="button primary" disabled={busy}>{busy ? "…" : text.send}</button></form> : <a className="button secondary" href={accountUrl}>{text.reply}</a>}
     </div>}
   </div>;
 }

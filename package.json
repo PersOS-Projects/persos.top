@@ -5,11 +5,16 @@
     "@neondatabase/serverless": "^1.2.2",
     "next": "16.5.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "jose": "6.2.5"
   },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "forum:bundle": "esbuild neon/forum/index.mjs --bundle --platform=node --format=esm --outfile=dist/forum/index.mjs --minify"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.0"
   }
 }

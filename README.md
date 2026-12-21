@@ -22,7 +22,7 @@ Test the ISO resolver with `bun test tests/iso-download.test.mjs` or `node --tes
 
 ## Deployment
 
-Deploy the repository as a Next.js application. The forum uses Next.js route handlers for Neon Auth and forum APIs, so a static-only export host cannot serve registration, login, posts, or comments. Local development works with `bun run dev` after setting the private Neon values described under [Community forum deployment](#community-forum-deployment).
+Deploy the repository as a Next.js application. The forum uses hosted Neon Auth and a Neon Function for its APIs. No Vercel environment configuration is needed. Local development works with `bun run dev`.
 
 Languages: `/en` (English) and `/fa` (Persian, RTL). Both languages provide `/features`, `/about`, `/resources`, `/license`, `/oss`, `/builds`, and `/forum` under their language prefix. Existing unprefixed English URLs continue to work.
 
@@ -50,12 +50,6 @@ The website source code is distributed under the MIT License. See [LICENSE](LICE
 
 ## Community forum deployment
 
-The bilingual forum lives at `/en/forum` and `/fa/forum`. Neon Managed Auth handles registration and sign-in; the site API checks the server session before accepting discussions or comments. Forum rows are kept in the `forum_topics` and `forum_comments` tables in Neon.
+The bilingual forum lives at `/en/forum` and `/fa/forum`. Neon Managed Auth handles registration and sign-in. The browser sends a short-lived user token to the hosted Neon forum Function for publishing discussions and comments. The Function verifies the token before accepting writes and uses the database connection injected by Neon. Public forum reads do not require a login.
 
-This website needs a Next.js server deployment for its API routes. Remove any static-export hosting setting from the deployment and deploy the repository as a Next.js app (for example, on Vercel). Add these server-only variables to the production deployment environment:
-
-- `NEON_AUTH_BASE_URL`: the production branch's Neon Auth URL.
-- `NEON_AUTH_COOKIE_SECRET`: a private random secret of at least 32 characters.
-- `DATABASE_URL`: the production branch's pooled Neon Postgres connection string. Never use a `NEXT_PUBLIC_` prefix for this value.
-
-`DATABASE_URL` can be copied from Neon Console → project → production branch → Connect; choose the pooled connection option. For local development, put these values in `.env.local` (not in Git). The production origin `https://persos.top` is already registered as a trusted Neon Auth domain; add each preview origin in Neon before using Auth there.
+No database password or cookie secret needs to be configured on Vercel. The public service addresses are in `app/lib/auth/client.js` and `app/lib/forum-client.js`. The deployed function source is in `neon/forum/index.mjs` and uses the `forum_topics` and `forum_comments` tables. Production origin `https://persos.top` is a trusted Neon Auth domain. Additional preview origins require configuring Auth and the Function's origin allowlist.
