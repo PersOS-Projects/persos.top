@@ -11,7 +11,7 @@ export default function Page() {
     <section className="shell route-page">
       <PageHeading eyebrow="Documentation" title="Resources." description="Find documentation, package information, and project links." />
       <ResourceLinks />
-      <div className="section-actions"><a className="button secondary" href="/en/about">About Pers OS</a></div>
+      <div className="section-actions"><a className="button primary" href="/en/wiki">Pers OS Wiki</a><a className="button secondary" href="/en/about">About Pers OS</a></div>
     </section>
   );
 }
