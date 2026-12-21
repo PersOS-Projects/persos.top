@@ -20,18 +20,11 @@ The homepage checks the public GitHub Actions API for the newest successful `iso
 
 Test the ISO resolver with `bun test tests/iso-download.test.mjs` or `node --test tests/iso-download.test.mjs`.
 
-## Static deployment
+## Deployment
 
-The production build exports to `out/`. Deploy that directory with clean URLs and a custom 404 page. For example, on Nginx use these directives within the site's server configuration:
+Deploy the repository as a Next.js application. The forum uses Next.js route handlers for Neon Auth and forum APIs, so a static-only export host cannot serve registration, login, posts, or comments. Local development works with `bun run dev` after setting the private Neon values described under [Community forum deployment](#community-forum-deployment).
 
-```nginx
-location / {
-    try_files $uri $uri.html $uri/ =404;
-}
-error_page 404 /404.html;
-```
-
-Languages: `/en` (English) and `/fa` (Persian, RTL). Both languages provide `/features`, `/about`, `/resources`, `/license`, `/oss`, and `/builds` under their language prefix. Existing unprefixed English URLs continue to work. Unknown routes should respond with HTTP 404 and the exported `404.html` page.
+Languages: `/en` (English) and `/fa` (Persian, RTL). Both languages provide `/features`, `/about`, `/resources`, `/license`, `/oss`, `/builds`, and `/forum` under their language prefix. Existing unprefixed English URLs continue to work.
 
 ## Vercel bot protection
 
@@ -54,3 +47,15 @@ See [Vercel Bot Management](https://vercel.com/docs/bot-management) and [Firewal
 ## License
 
 The website source code is distributed under the MIT License. See [LICENSE](LICENSE). Third-party software and assets retain their own licenses.
+
+## Community forum deployment
+
+The bilingual forum lives at `/en/forum` and `/fa/forum`. Neon Managed Auth handles registration and sign-in; the site API checks the server session before accepting discussions or comments. Forum rows are kept in the `forum_topics` and `forum_comments` tables in Neon.
+
+This website needs a Next.js server deployment for its API routes. Remove any static-export hosting setting from the deployment and deploy the repository as a Next.js app (for example, on Vercel). Add these server-only variables to the production deployment environment:
+
+- `NEON_AUTH_BASE_URL`: the production branch's Neon Auth URL.
+- `NEON_AUTH_COOKIE_SECRET`: a private random secret of at least 32 characters.
+- `DATABASE_URL`: the production branch's pooled Neon Postgres connection string. Never use a `NEXT_PUBLIC_` prefix for this value.
+
+`DATABASE_URL` can be copied from Neon Console → project → production branch → Connect; choose the pooled connection option. For local development, put these values in `.env.local` (not in Git). The production origin `https://persos.top` is already registered as a trusted Neon Auth domain; add each preview origin in Neon before using Auth there.

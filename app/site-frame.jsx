@@ -9,6 +9,7 @@ const pages = [
   ["/features", "Features", "ویژگی‌ها"],
   ["/about", "About", "درباره"],
   ["/wiki", "Wiki", "ویکی"],
+  ["/forum", "Forum", "انجمن"],
   ["/resources", "Resources", "منابع"],
   ["/oss", "Open Source", "متن‌باز"],
   ["/builds", "Builds", "بیلدها"]
@@ -21,7 +22,8 @@ export default function SiteFrame({ children }) {
   const fa = lang === "fa";
   const rawPath = pathname.replace(/^\/(en|fa)(?=\/|$)/, "").replace(/\/$/, "");
   const isWikiArticle = /^\/wiki\/[a-z-]+$/.test(rawPath);
-  const route = knownRoutes.has(rawPath) || isWikiArticle ? rawPath : "";
+  const isForumPage = /^\/forum(?:\/\d+|\/login)?$/.test(rawPath);
+  const route = knownRoutes.has(rawPath) || isWikiArticle || isForumPage ? rawPath : "";
   const prefix = "/" + lang;
 
   useEffect(() => {
@@ -40,7 +42,7 @@ export default function SiteFrame({ children }) {
       <header className="shell header" id="top">
         <Brand />
         <nav aria-label={fa ? "منوی اصلی" : "Main navigation"}>
-          {pages.map(([path, enLabel, faLabel]) => <a key={path} href={prefix + path} aria-current={route === path || (path === "/wiki" && isWikiArticle) ? "page" : undefined}>{fa ? faLabel : enLabel}</a>)}
+          {pages.map(([path, enLabel, faLabel]) => <a key={path} href={prefix + path} aria-current={route === path || (path === "/wiki" && isWikiArticle) || (path === "/forum" && isForumPage) ? "page" : undefined}>{fa ? faLabel : enLabel}</a>)}
         </nav>
         <div className="language-switch" role="group" aria-label={fa ? "انتخاب زبان" : "Select language"} dir="ltr">
           <a href={"/en" + route} lang="en" hrefLang="en" aria-current={!fa ? "true" : undefined}>EN</a>

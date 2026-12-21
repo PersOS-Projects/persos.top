@@ -1,14 +1,15 @@
 {
-  "name": "persos-website",
   "private": true,
-  "scripts": {
-    "dev": "bun --bun next dev",
-    "build": "bun --bun next build",
-    "start": "bunx serve@14.2.8 out -l tcp://127.0.0.1:3000"
-  },
   "dependencies": {
-    "next": "^16.0.10",
-    "react": "^19.2.3",
-    "react-dom": "^19.2.3"
+    "@neon/auth": "^0.9.0",
+    "@neondatabase/serverless": "^1.2.2",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
   }
 }
