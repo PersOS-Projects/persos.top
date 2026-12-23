@@ -606,3 +606,82 @@ img { max-width: 100%; }
 
 /* Hyprland is planned for a future release. */
 .desktop-soon { color: #ffaaa6; background: #ffaaa61a; border: 1px solid #ffaaa64a; border-radius: 5px; padding: .12rem .38rem; font-size: .72rem; font-weight: 750; }
+
+
+/* Forum post moderation */
+.forum-topic-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.forum-topic-head > .forum-topic-title { min-width: 0; }
+.forum-post-actions {
+  position: relative;
+  flex: 0 0 auto;
+}
+.forum-post-actions > summary {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.1rem;
+  border: 1px solid var(--line, rgba(180, 220, 207, .18));
+  border-radius: .7rem;
+  color: var(--text, #eaf5f0);
+  cursor: pointer;
+  list-style: none;
+  font-size: 1rem;
+  letter-spacing: .12em;
+}
+.forum-post-actions > summary::-webkit-details-marker { display: none; }
+.forum-post-actions > summary:hover,
+.forum-post-actions[open] > summary {
+  border-color: rgba(130, 232, 184, .48);
+  background: rgba(82, 177, 133, .12);
+}
+.forum-post-menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + .35rem);
+  right: 0;
+  display: grid;
+  min-width: 9.5rem;
+  padding: .35rem;
+  border: 1px solid rgba(160, 211, 191, .22);
+  border-radius: .8rem;
+  background: #101b19;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
+}
+.forum-post-menu button {
+  padding: .65rem .8rem;
+  border: 0;
+  border-radius: .5rem;
+  background: transparent;
+  color: #e8f1ed;
+  text-align: left;
+  cursor: pointer;
+}
+.forum-post-menu button:hover { background: rgba(255,255,255,.07); }
+.forum-post-menu button.danger { color: #ff9a9a; }
+.forum-post-menu button:disabled { opacity: .55; cursor: wait; }
+.forum-author { display: inline-flex; align-items: center; gap: .45rem; }
+.forum-owner-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: .16rem .48rem;
+  border: 1px solid rgba(255, 131, 139, .3);
+  border-radius: 999px;
+  background: rgba(255, 103, 116, .12);
+  color: #ff9da5;
+  font-size: .68rem;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: .025em;
+}
+.forum-edit-form { margin-top: 1rem; }
+.forum-edit-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.forum-topic-full > .forum-topic-head .forum-meta { flex: 1; }
+@media (max-width: 560px) {
+  .forum-topic-head { gap: .6rem; }
+  .forum-topic-head .forum-meta { flex-wrap: wrap; }
+}
