@@ -29,7 +29,7 @@ export default { async fetch(request) {
   try {
     if (request.method === 'GET') {
       if (currentUserMatch) {
-        const token = request.headers.get('authorization')?.match(/^Bearer (\\S+)$/i)?.[1];
+        const token = request.headers.get('authorization')?.match(/^Bearer (\S+)$/i)?.[1];
         if (!token) return json({error:'Sign in to continue.'},401);
         let userId;
         try { const {payload} = await jwtVerify(token,jwks,{issuer}); userId = payload.sub; } catch { return json({error:'Your session expired. Sign in again.'},401); }
