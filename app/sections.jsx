@@ -57,9 +57,9 @@ export function WorkspaceVisual() {
         <p className="eyebrow">Your workspace</p>
         <h2>Designed around you.</h2>
         <p>Make your desktop your own, from the tools you use to the way your windows and applications feel.</p>
-        <p className="concept-caption">Concept artwork illustrating a Linux desktop experience.</p>
+        <p className="concept-caption">A visual concept for the Pers OS desktop.</p>
       </div>
-      <img src="/images/pers-workspace.png" width="1200" height="675" loading="lazy" decoding="async" alt="Concept illustration of emerald glass Linux desktop windows floating around a terminal." />
+      <img src="/images/pers-workspace-feature.webp" width="1659" height="948" loading="lazy" decoding="async" alt="Concept artwork showing the Pers OS mark among emerald desktop windows and tools." />
     </section>
   );
 }

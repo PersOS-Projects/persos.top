@@ -217,7 +217,7 @@ img { max-width: 100%; }
 .workspace-copy h2 { margin: .8rem 0 1rem; font-size: clamp(2rem,4vw,3.2rem); }
 .workspace-copy > p:not(.eyebrow) { color: var(--muted); }
 .workspace-copy > p.concept-caption { font-size: .72rem; color: var(--muted); margin-top: 1.2rem; }
-.workspace-visual img { width: 100%; height: 100%; display: block; object-fit: cover; border-left: 1px solid var(--line); }
+.workspace-visual img { width: 100%; height: 100%; display: block; object-fit: cover; border-inline-start: 1px solid var(--line); }
 .release { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; padding: clamp(1.7rem,5vw,3.5rem); border: 1px solid #8bf3b64c; border-radius: 18px; background: radial-gradient(ellipse at 85% 50%,#177b4738,transparent 70%), var(--glass); box-shadow: 0 20px 50px #0004; backdrop-filter: blur(18px); }
 .release > div { min-width: 0; }
 .release h2 { margin: .6rem 0 .8rem; }
@@ -282,7 +282,7 @@ img { max-width: 100%; }
   .section-header { display: block; }
   .section-header .section-intro { margin-top: .8rem; }
   .workspace-visual { grid-template-columns: 1fr; }
-  .workspace-visual img { height: auto; border-left: 0; border-top: 1px solid var(--line); }
+  .workspace-visual img { height: auto; border-inline-start: 0; border-block-start: 1px solid var(--line); }
   .footer { justify-content: center; }
   .footer-links { justify-content: center; gap: .6rem .9rem; }
   .corner-mascot { display: none; }
@@ -368,13 +368,11 @@ img { max-width: 100%; }
 .site-frame[lang="fa"] .eyebrow { font-family: Vazirmatn, sans-serif; letter-spacing: 0; }
 .site-frame[lang="fa"] .eyebrow > span { margin-right: 0; margin-left: .55rem; }
 .site-frame[lang="fa"] .license-text { direction: ltr; text-align: left; }
-.site-frame[lang="fa"] .workspace-visual img { border-left: 0; border-right: 1px solid var(--line); }
 .site-frame[lang="fa"] .cards article::after { right: auto; left: 1.55rem; }
 .site-frame[lang="fa"] .skip { left: auto; right: 12px; }
 .site-frame[lang="fa"] .oss-heart-phrase { white-space: normal; }
 @media (max-width: 760px) {
   .language-switch { margin-inline: auto; }
-  .site-frame[lang="fa"] .workspace-visual img { border-right: 0; }
 }
 
 /* Real SVG artwork replaces text glyphs, identical in LTR and RTL. */

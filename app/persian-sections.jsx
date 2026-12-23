@@ -57,9 +57,9 @@ export function WorkspaceVisual() {
         <p className="eyebrow">محیط کار شما</p>
         <h2>طراحی‌شده برای شما.</h2>
         <p>میزکارتان را از ابزارهایی که استفاده می‌کنید تا ظاهر پنجره‌ها و برنامه‌ها، شخصی‌سازی کنید.</p>
-        <p className="concept-caption">طرح مفهومی تجربهٔ میزکار لینوکس.</p>
+        <p className="concept-caption">طرح مفهومی میزکار پرس او‌اس.</p>
       </div>
-      <img src="/images/pers-workspace.webp" width="1200" height="675" loading="lazy" decoding="async" alt="تصویر مفهومی پنجره‌های شیشه‌ای سبز لینوکس در کنار ترمینال." />
+      <img src="/images/pers-workspace-feature.webp" width="1659" height="948" loading="lazy" decoding="async" alt="طرح مفهومی نشان پرس او‌اس میان پنجره‌ها و ابزارهای سبزرنگ میزکار." />
     </section>
   );
 }
