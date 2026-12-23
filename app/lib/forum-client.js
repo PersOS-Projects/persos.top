@@ -1,6 +1,6 @@
 import { authClient } from "./auth/client";
 
-const forumUrl = "https://br-sparkling-sun-bi3zxcpo-forum.compute.c-5.ap-southeast-1.aws.neon.tech";
+const forumUrl = "/api/forum";
 
 export async function forumFetch(path, options = {}) {
   const headers = new Headers(options.headers);
