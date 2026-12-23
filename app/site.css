@@ -602,3 +602,7 @@ img { max-width: 100%; }
 .site-frame[lang="fa"] .forum-meta a { margin-inline-start: 0; margin-inline-end: auto; }
 .site-frame[lang="fa"] .forum-composer > button { justify-self: start; }
 @media (max-width: 700px) { .forum-heading { align-items: start; flex-direction: column; } .forum-account { justify-content: start; } }
+
+
+/* Hyprland is planned for a future release. */
+.desktop-soon { color: #ffaaa6; background: #ffaaa61a; border: 1px solid #ffaaa64a; border-radius: 5px; padding: .12rem .38rem; font-size: .72rem; font-weight: 750; }

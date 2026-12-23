@@ -17,7 +17,7 @@ export default function DesktopOptions({ language = "en" }) {
             {desktops.map((name) => (
               <li key={name}>
                 <bdi lang="en">{name}</bdi>
-                {name === "Hyprland" && <span className="desktop-beta">{fa ? "بتا" : "Beta"}</span>}
+                {name === "Hyprland" && <span className="desktop-soon">{fa ? "به‌زودی" : "Soon"}</span>}
               </li>
             ))}
           </ul>

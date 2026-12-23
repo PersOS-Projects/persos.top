@@ -10,7 +10,7 @@ const copy = {
     intro: "Build your Linux system the way you want, with your choice of desktop and the flexibility of Arch Linux.",
     explore: "Explore features",
     features: [
-      ["Desktop freedom", "Choose KDE Plasma, GNOME, Hyprland (Beta), XFCE, or COSMIC."],
+      ["Desktop freedom", "Choose KDE Plasma, GNOME, Hyprland (Soon), XFCE, or COSMIC."],
       ["Rolling updates", "Get continuously updated packages from the Arch ecosystem."],
       ["Make it personal", "Install the tools you need and customize your system around the way you work."],
     ],
@@ -21,7 +21,7 @@ const copy = {
     intro: "با میزکار دلخواهتان و انعطاف‌پذیری آرچ لینوکس، سیستم خود را همان‌طور که می‌خواهید بسازید.",
     explore: "مشاهدهٔ ویژگی‌ها",
     features: [
-      ["آزادی انتخاب میزکار", <>از میان <bdi>KDE Plasma</bdi>، <bdi>GNOME</bdi>، <bdi>Hyprland</bdi> (بتا)، <bdi>XFCE</bdi> و <bdi>COSMIC</bdi> انتخاب کنید.</>],
+      ["آزادی انتخاب میزکار", <>از میان <bdi>KDE Plasma</bdi>، <bdi>GNOME</bdi>، <bdi>Hyprland</bdi> (به‌زودی)، <bdi>XFCE</bdi> و <bdi>COSMIC</bdi> انتخاب کنید.</>],
       ["به‌روزرسانی غلتان", "بسته‌های به‌روز را به‌طور پیوسته از اکوسیستم آرچ دریافت کنید."],
       ["شخصی‌سازی", "ابزارهای دلخواهتان را نصب کنید و سیستم را مطابق شیوهٔ کارتان تغییر دهید."],
     ],
