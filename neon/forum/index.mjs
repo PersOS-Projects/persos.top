@@ -22,11 +22,21 @@ export default { async fetch(request) {
   const path = new URL(request.url).pathname.replace(/\/$/,'');
   const commentMatch = /^\/topics\/([1-9]\d{0,18})\/comments$/.exec(path);
   const topicMatch = /^\/topics\/([1-9]\d{0,18})$/.exec(path);
-  if (path !== '/topics' && !commentMatch && !topicMatch) return json({error:'Not found.'},404);
+  const currentUserMatch = path === '/me';
+  if (path !== '/topics' && !commentMatch && !topicMatch && !currentUserMatch) return json({error:'Not found.'},404);
   if (!['GET','POST','PATCH','DELETE'].includes(request.method)) return json({error:'Method not allowed.'},405);
 
   try {
     if (request.method === 'GET') {
+      if (currentUserMatch) {
+        const token = request.headers.get('authorization')?.match(/^Bearer (\\S+)$/i)?.[1];
+        if (!token) return json({error:'Sign in to continue.'},401);
+        let userId;
+        try { const {payload} = await jwtVerify(token,jwks,{issuer}); userId = payload.sub; } catch { return json({error:'Your session expired. Sign in again.'},401); }
+        if (!userId) return json({error:'Sign in to continue.'},401);
+        const [ownerRow] = await sql`SELECT user_id FROM public.forum_owners WHERE user_id::text=${userId}`;
+        return json({isOwner:Boolean(ownerRow)});
+      }
       if (!commentMatch) {
         const topics = await sql`SELECT t.id::text AS id, t.author_id::text AS "authorId", t.title, t.body, t.category, t.author_name AS "authorName", (o.user_id IS NOT NULL) AS "isOwner", t.created_at AS "createdAt", COUNT(c.id)::int AS "commentCount" FROM public.forum_topics t LEFT JOIN public.forum_owners o ON o.user_id::text=t.author_id LEFT JOIN public.forum_comments c ON c.topic_id=t.id GROUP BY t.id,o.user_id ORDER BY t.created_at DESC LIMIT 50`;
         return json({topics});

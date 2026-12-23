@@ -9,7 +9,7 @@ function dateLabel(value, fa) {
 }
 
 function OwnerBadge({ fa }) {
-  return <span className="forum-owner-badge" title={fa ? "مدیر انجمن" : "Forum owner"}>Owner</span>;
+  return <span className="forum-owner-badge" title={fa ? "مالک انجمن" : "Forum owner"}>{fa ? "مالک" : "Owner"}</span>;
 }
 
 export default function ForumBoard({ lang = "en", topicId = null }) {
@@ -18,6 +18,7 @@ export default function ForumBoard({ lang = "en", topicId = null }) {
   const [topic, setTopic] = useState(null);
   const [comments, setComments] = useState([]);
   const [user, setUser] = useState(null);
+  const [isOwner, setIsOwner] = useState(false);
   const [showComposer, setShowComposer] = useState(false);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("General");
@@ -51,7 +52,19 @@ export default function ForumBoard({ lang = "en", topicId = null }) {
 
   useEffect(() => {
     let mounted = true;
-    authClient.getSession().then(result => { if (mounted) setUser(result.data?.user || null); }).catch(() => {});
+    authClient.getSession().then(async result => {
+      if (!mounted) return;
+      const signedInUser = result.data?.user || null;
+      setUser(signedInUser);
+      if (!signedInUser) { setIsOwner(false); return; }
+      try {
+        const response = await forumFetch("/me", { auth: true, cache: "no-store" });
+        const data = await response.json();
+        if (mounted) setIsOwner(response.ok && data.isOwner === true);
+      } catch {
+        if (mounted) setIsOwner(false);
+      }
+    }).catch(() => {});
     return () => { mounted = false; };
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -117,6 +130,7 @@ export default function ForumBoard({ lang = "en", topicId = null }) {
   async function signOut() {
     await authClient.signOut();
     setUser(null);
+    setIsOwner(false);
   }
 
   const text = fa
@@ -149,7 +163,7 @@ export default function ForumBoard({ lang = "en", topicId = null }) {
   return <div className="shell section forum-page">
     <div className="forum-heading">
       <div><p className="eyebrow"><span />{text.eyebrow}</p><h1>{topicId ? (topic?.title || text.title) : text.title}</h1><p className="forum-subtitle">{text.intro}</p></div>
-      <div className="forum-account">{user ? <><span>{user.name || user.email}</span><button className="button secondary" onClick={signOut}>{text.signOut}</button></> : <a className="button secondary" href={accountUrl}>{text.signIn}</a>}</div>
+      <div className="forum-account">{user ? <><span>{user.name || user.email}</span>{isOwner && <OwnerBadge fa={fa} />}<button className="button secondary" onClick={signOut}>{text.signOut}</button></> : <a className="button secondary" href={accountUrl}>{text.signIn}</a>}</div>
     </div>
     {error && <p className="forum-error forum-global-error" role="alert">{error}</p>}
 
