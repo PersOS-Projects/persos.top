@@ -138,13 +138,14 @@ export default function ForumBoard({ lang = "en", topicId = null }) {
     : { eyebrow: "PERS OS COMMUNITY", title: "Forum", intro: "Ask questions, share guides, and talk with the people building Pers OS.", newPost: "New discussion", signIn: "Sign in or register", signOut: "Sign out", empty: "No discussions yet. Start the first one.", category: "Category", postTitle: "Title", postBody: "Discussion", publish: "Publish discussion", cancel: "Cancel", comments: "Comments", addComment: "Your comment", send: "Post comment", back: "All discussions", reply: "Reply", edit: "Edit", delete: "Delete", options: "Discussion options", save: "Save changes", categories: { General: "General", Support: "Support", Showcase: "Showcase", Development: "Development" } };
 
   function postMenu(item) {
-    const isOwner = Boolean(item.isOwner);
     const isAuthor = user?.id && user.id === item.authorId;
-    if (!user || (!isOwner && !isAuthor)) return null;
+    const canEdit = Boolean(user && isOwner);
+    const canDelete = Boolean(user && (isOwner || isAuthor));
+    if (!canDelete) return null;
     return <details className="forum-post-actions">
       <summary aria-label={text.options} title={text.options}>•••</summary>
       <div className="forum-post-menu">
-        {isOwner && <button type="button" onClick={() => beginEdit(item)}>{text.edit}</button>}
+        {canEdit && <button type="button" onClick={() => beginEdit(item)}>{text.edit}</button>}
         <button type="button" className="danger" disabled={busy} onClick={() => deleteTopic(item.id)}>{text.delete}</button>
       </div>
     </details>;
