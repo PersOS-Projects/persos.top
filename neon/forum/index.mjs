@@ -41,7 +41,7 @@ export default { async fetch(request) {
         const topics = await sql`SELECT t.id::text AS id, t.author_id::text AS "authorId", t.title, t.body, t.category, t.author_name AS "authorName", (o.user_id IS NOT NULL) AS "isOwner", t.created_at AS "createdAt", COUNT(c.id)::int AS "commentCount" FROM public.forum_topics t LEFT JOIN public.forum_owners o ON o.user_id::text=t.author_id LEFT JOIN public.forum_comments c ON c.topic_id=t.id GROUP BY t.id,o.user_id ORDER BY t.created_at DESC LIMIT 50`;
         return json({topics});
       }
-      const [topic] = await sql`SELECT t.id::text AS id, t.author_id::text AS "authorId", t.title, t.body, t.category, t.author_name AS "authorName", (o.user_id IS NOT NULL) AS "isOwner", t.created_at AS "createdAt" FROM public.forum_topics t LEFT JOIN public.forum_owners o ON o.user_id=t.author_id WHERE t.id=${commentMatch[1]}`;
+      const [topic] = await sql`SELECT t.id::text AS id, t.author_id::text AS "authorId", t.title, t.body, t.category, t.author_name AS "authorName", (o.user_id IS NOT NULL) AS "isOwner", t.created_at AS "createdAt" FROM public.forum_topics t LEFT JOIN public.forum_owners o ON o.user_id::text=t.author_id WHERE t.id=${commentMatch[1]}`;
       if (!topic) return json({error:'Discussion not found.'},404);
       const comments = await sql`SELECT c.id::text AS id, c.author_id::text AS "authorId", c.body, c.author_name AS "authorName", (o.user_id IS NOT NULL) AS "isOwner", c.created_at AS "createdAt" FROM public.forum_comments c LEFT JOIN public.forum_owners o ON o.user_id::text=c.author_id WHERE c.topic_id=${commentMatch[1]} ORDER BY c.created_at ASC LIMIT 200`;
       return json({topic,comments});
